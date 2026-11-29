@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }}: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="h-md">{{ note.title }}</h1>
+      <p class="muted">Saved {{ note.created_at.strftime('%d %b %Y') }}. {% if note.user_id %}Only you can open this note.{% else %}Anyone with this page link can open it.{% endif %}</p>
+    </div>
+    <a class="btn" href="{{ url_for('main.chat', note=note.token) }}">Chat about this note</a>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" type="button" role="tab" data-tab="summary">Summary</button>
+    <button class="tab" type="button" role="tab" data-tab="flashcards">Flashcards</button>
+    <button class="tab" type="button" role="tab" data-tab="quiz">Quiz</button>
+    <button class="tab" type="button" role="tab" data-tab="slides">Slides</button>
+  </div>
+
+  <div class="panel" id="panel-summary">
+    <div class="tools" hidden><a class="btn small" href="{{ url_for('main.download_pdf', token=note.token, kind='summary') }}">Download PDF</a></div>
+    <div class="panel-body"></div>
+  </div>
+  <div class="panel" id="panel-flashcards" hidden>
+    <div class="tools" hidden><a class="btn small" href="{{ url_for('main.download_pdf', token=note.token, kind='flashcards') }}">Download PDF</a></div>
+    <div class="panel-body"></div>
+  </div>
+  <div class="panel" id="panel-quiz" hidden>
+    <div class="tools" hidden><a class="btn small" href="{{ url_for('main.download_pdf', token=note.token, kind='quiz') }}">Download PDF</a></div>
+    <div class="panel-body"></div>
+  </div>
+  <div class="panel" id="panel-slides" hidden>
+    <div class="tools" hidden><a class="btn small primary" href="{{ url_for('main.download_pptx', token=note.token) }}">Download PowerPoint (.pptx)</a></div>
+    <div class="panel-body"></div>
+  </div>
+
+  <details class="orig">
+    <summary>Original notes</summary>
+    <pre>{{ note.content }}</pre>
+  </details>
+  <p class="fine">AI can make mistakes. Check important facts with your textbook.</p>
+</section>
+<script type="application/json" id="note-data">{{ note_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/note.js') }}"></script>{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}About: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page prose">
+  <h1 class="h-md">About StudyBuddy AI</h1>
+  <p class="lead">StudyBuddy AI helps college students turn their own notes into something they can revise from.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Reads a PDF or pasted text and keeps it saved.</li>
+    <li>Writes a short summary with key points and likely exam questions.</li>
+    <li>Makes flashcards you can flip and a quiz that checks your answers.</li>
+    <li>Makes slides and lets you download them as a PowerPoint file. Summary, flashcards and quiz download as PDF.</li>
+    <li>Answers your doubts in the AI chat, using your notes when you open it from a note.</li>
+    <li>Has a study timer, and saves your study time and quiz scores when you are logged in.</li>
+  </ul>
+
+  <h2>Built with</h2>
+  <p>Python and Flask for the server, MySQL for the database, HTML and CSS for the pages, and a little JavaScript for the animations and the chat. The AI part uses an online AI service through an API key.</p>
+
+  <h2>Project team</h2>
+  <p>Built by BCA (Honours) students, as a college project.</p>
+
+  <h2>Please note</h2>
+  <p>AI answers can be wrong. Always check important facts with your textbook or teacher. Scanned PDFs are not supported yet.</p>
+</section>
+{% endblock %}

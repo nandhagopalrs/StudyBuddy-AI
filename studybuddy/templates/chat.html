@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}AI Chat: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="h-md">AI Chat</h1>
+      <p class="muted">{% if note %}Answering from your note: {{ note.title }}{% else %}Ask any study question.{% endif %}</p>
+    </div>
+    {% if note %}<a class="btn" href="{{ url_for('main.note', token=note.token) }}">Back to note</a>{% endif %}
+  </div>
+
+  <div class="chat">
+    <div class="chat-log" id="chat-log" aria-live="polite">
+      <div class="msg ai"><p>Hi, I am StudyBuddy. Ask me to explain a topic, give an example, or quiz you.</p></div>
+    </div>
+    <div class="chips">
+      <button type="button" class="chip">Explain this in simple words</button>
+      <button type="button" class="chip">Give me a real-life example</button>
+      <button type="button" class="chip">Quiz me with one question</button>
+    </div>
+    <form class="chat-form" id="chat-form" data-note="{{ note.token if note else '' }}">
+      <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Type your question" aria-label="Your question"></textarea>
+      <button class="btn primary" type="submit" id="chat-send">Send</button>
+    </form>
+  </div>
+  <p class="fine">AI can make mistakes. Check important facts with your textbook.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endblock %}

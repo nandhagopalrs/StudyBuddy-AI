@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Notes: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="h-md">My Notes</h1>
+      <p class="muted">Hi {{ current_user.name }}. Only you can open these notes.</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('main.home') }}">Add new notes</a>
+  </div>
+
+  {% if notes %}
+  <ul class="note-list">
+    {% for n in notes %}
+    <li>
+      <div>
+        <a class="note-title" href="{{ url_for('main.note', token=n.token) }}">{{ n.title }}</a>
+        <span class="muted small">{{ n.created_at.strftime('%d %b %Y') }}</span>
+        <span class="badges">
+          {% if n.has_summary %}<b>Summary</b>{% endif %}
+          {% if n.has_cards %}<b>Flashcards</b>{% endif %}
+          {% if n.has_quiz %}<b>Quiz</b>{% endif %}
+          {% if n.has_slides %}<b>Slides</b>{% endif %}
+        </span>
+      </div>
+      <form method="post" action="{{ url_for('main.delete_my_note', token=n.token) }}" onsubmit="return confirm('Delete this note?');">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn small danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card empty">
+    <p>You have no notes yet.</p>
+    <a class="btn primary" href="{{ url_for('main.home') }}">Upload your first note</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Study: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page">
+  <h1 class="h-md">Study</h1>
+  <p class="muted">Focus for one session, then take a short break.</p>
+
+  <div class="study-grid">
+    <div class="card timer" id="timer" data-logged-in="{{ '1' if current_user else '' }}">
+      <div class="seg" role="group" aria-label="Timer type">
+        <button type="button" class="seg-btn active" data-minutes="25" data-focus="1" data-name="Focus">Focus 25</button>
+        <button type="button" class="seg-btn" data-minutes="50" data-focus="1" data-name="Focus">Focus 50</button>
+        <button type="button" class="seg-btn" data-minutes="5" data-focus="" data-name="Break">Break 5</button>
+        <button type="button" class="seg-btn" data-minutes="15" data-focus="" data-name="Break">Break 15</button>
+      </div>
+      <div class="ring" id="ring" style="--p:0">
+        <div class="ring-in"><span id="time">25:00</span><small id="mode-label">Focus</small></div>
+      </div>
+      <div class="timer-actions">
+        <button class="btn primary" type="button" id="t-start">Start</button>
+        <button class="btn" type="button" id="t-reset">Reset</button>
+      </div>
+      <p class="fine" id="t-msg">{% if current_user %}Finished focus sessions are saved to your progress.{% else %}<a href="{{ url_for('auth.login') }}">Log in</a> to save your study time.{% endif %}</p>
+    </div>
+
+    <div class="progress">
+      {% if progress %}
+      <div class="stats">
+        <div class="stat"><strong>{{ progress.total_minutes }}</strong><span>Minutes studied</span></div>
+        <div class="stat"><strong>{{ progress.streak }}</strong><span>Day streak</span></div>
+        <div class="stat"><strong>{{ progress.avg_quiz }}%</strong><span>Average quiz score</span></div>
+        <div class="stat"><strong>{{ progress.notes }}</strong><span>Notes</span></div>
+      </div>
+      <h2>Last 7 days (minutes)</h2>
+      <div class="bars">
+        {% for d in progress.week %}
+        <div class="bar"><span class="bar-n">{{ d.minutes }}</span><div class="col"><i style="height:{{ d.pct }}%"></i></div><span class="bar-l">{{ d.label }}</span></div>
+        {% endfor %}
+      </div>
+      <h2>Recent quizzes</h2>
+      {% if progress.recent_quizzes %}
+      <ul class="plain-list">
+        {% for q in progress.recent_quizzes %}
+        <li><span>{{ q.title or 'Deleted note' }}</span><strong>{{ q.score }} / {{ q.total }}</strong><span class="muted small">{{ q.created_at.strftime('%d %b') }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No quiz yet. Open a note, go to the Quiz tab and finish it.</p>
+      {% endif %}
+      {% else %}
+      <div class="card">
+        <h2 style="margin-top:0">Track your progress</h2>
+        <p class="muted">Log in to save your study time, see your day streak and keep your quiz scores.</p>
+        <p style="margin-top:1rem"><a class="btn primary" href="{{ url_for('auth.register') }}">Sign up</a> <a class="btn" href="{{ url_for('auth.login') }}">Log in</a></p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/study.js') }}"></script>{% endblock %}

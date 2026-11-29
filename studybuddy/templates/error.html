@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page center">
+  <h1 class="h-md">{{ code }}</h1>
+  <p class="lead">{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('main.home') }}">Go to home</a>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}StudyBuddy AI: study smarter from your own notes{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="rise" style="--i:0">Study smarter from your own notes</h1>
+    <p class="lead rise" style="--i:1">Upload a PDF or paste your notes. Get a summary, flashcards and a practice quiz, then ask the AI chat when you get stuck.</p>
+
+    <form class="upload rise" style="--i:2" id="upload-form" action="{{ url_for('main.upload') }}" method="post" enctype="multipart/form-data">
+      <div class="seg" role="group" aria-label="Add notes by">
+        <button type="button" class="seg-btn active" data-mode="pdf">Upload PDF</button>
+        <button type="button" class="seg-btn" data-mode="text">Paste text</button>
+      </div>
+      <label class="drop" for="pdf-input" data-pane="pdf">
+        <input type="file" id="pdf-input" name="pdf" accept="application/pdf,.pdf">
+        <span class="drop-title" id="file-label">Choose a PDF (up to 10 MB)</span>
+        <span class="drop-sub">Text-based PDFs only. Scanned images are not supported yet.</span>
+      </label>
+      <textarea name="text" id="text-input" rows="6" placeholder="Paste your notes here (at least 50 characters)" data-pane="text" hidden></textarea>
+      <button class="btn primary" type="submit" id="upload-btn">Create study set</button>
+      <p class="fine">{% if current_user %}Your notes are saved in My Notes. Only you can open them.{% else %}Notes are saved so you can reopen the page. Anyone with the page link can view them. <a href="{{ url_for('auth.register') }}">Sign up</a> to keep notes private.{% endif %}</p>
+    </form>
+  </div>
+
+  <div class="hero-demo rise" style="--i:3" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-title">Operating Systems: Unit 2</div>
+      <p>A <span class="mark" style="--d:1.4s">process is a program in execution</span> and has its own memory space.</p>
+      <p>The scheduler decides <span class="mark" style="--d:2.3s">which process gets the CPU next</span>.</p>
+      <p>A deadlock happens when <span class="mark" style="--d:3.2s">processes wait for each other forever</span>.</p>
+    </div>
+    <div class="mini-card">
+      <strong>What is a deadlock?</strong>
+      <span>Processes waiting for each other forever.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><strong>Add your notes</strong><span>Upload a PDF or paste text. No sign-up needed.</span></li>
+    <li><strong>Choose what you need</strong><span>Open the summary, flashcards, quiz or slides. Each one is made when you open it.</span></li>
+    <li><strong>Ask when you are stuck</strong><span>The AI chat can answer using your notes.</span></li>
+  </ol>
+</section>
+{% endblock %}

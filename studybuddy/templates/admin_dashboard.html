@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Admin: StudyBuddy AI{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-head">
+    <h1 class="h-md">Admin dashboard</h1>
+    <a class="btn" href="{{ url_for('admin.logout') }}">Log out</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>{{ stats.users }}</strong><span>Students</span></div>
+    <div class="stat"><strong>{{ stats.notes }}</strong><span>Notes</span></div>
+    <div class="stat"><strong>{{ stats.chats }}</strong><span>Chat messages</span></div>
+    <div class="stat"><strong>{{ stats.ai_today }}</strong><span>AI requests today</span></div>
+    <div class="stat"><strong>{{ stats.guest_ai_today }}</strong><span>From guests today</span></div>
+  </div>
+  <p class="fine">Daily AI limit: {{ limit_guest }} for guests, {{ limit_user }} for logged-in students. Change it in the .env file.</p>
+
+  <div class="chart-grid">
+    <div class="card">
+      <h2 style="margin-top:0">Notes per day</h2>
+      <div class="bars wide">
+        {% for d in notes_chart %}
+        <div class="bar" title="{{ d.full }}: {{ d.n }}"><span class="bar-n">{{ d.n }}</span><div class="col"><i style="height:{{ d.pct }}%"></i></div><span class="bar-l">{{ d.label }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">AI requests per day</h2>
+      <div class="bars wide">
+        {% for d in ai_chart %}
+        <div class="bar" title="{{ d.full }}: {{ d.n }}"><span class="bar-n">{{ d.n }}</span><div class="col"><i style="height:{{ d.pct }}%"></i></div><span class="bar-l">{{ d.label }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <h2>Students</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Notes</th><th>AI today</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.name }}{% if u.is_blocked %} <span class="muted">(blocked)</span>{% endif %}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+          <td>{{ u.notes }}</td>
+          <td>{{ u.ai_today }} / {{ limit_user }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.toggle_block', user_id=u.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="btn small {{ '' if u.is_blocked else 'danger' }}" type="submit">{{ 'Unblock' if u.is_blocked else 'Block' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No students have signed up yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Recent notes</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Owner</th><th>Created</th><th>Made</th><th></th></tr></thead>
+      <tbody>
+        {% for n in notes %}
+        <tr>
+          <td><a href="{{ url_for('main.note', token=n.token) }}">{{ n.title }}</a></td>
+          <td>{{ n.owner or 'Guest' }}</td>
+          <td>{{ n.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ 'Summary ' if n.has_summary }}{{ 'Cards ' if n.has_cards }}{{ 'Quiz ' if n.has_quiz }}{{ 'Slides' if n.has_slides }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.delete_note', note_id=n.id) }}" onsubmit="return confirm('Delete this note?');">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">No notes yet. Upload one from the home page.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Recent chats</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Question</th><th>AI reply</th></tr></thead>
+      <tbody>
+        {% for c in chats %}
+        <tr>
+          <td>{{ c.created_at.strftime('%d %b, %H:%M') }}</td>
+          <td>{{ c.user_message|truncate(100) }}</td>
+          <td>{{ c.ai_reply|truncate(140) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No chats yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
